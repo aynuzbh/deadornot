@@ -1,11 +1,10 @@
 # .vscode/preview.yml
 autoOpen: false # 打开工作空间时是否自动开启所有应用的预览
 apps:
-  # 以 hello-world.js 为例
-  - port: 3000 # 应用的端口
-    run: node hello-world.js # 应用的启动命令
-    root: ./examples # 应用的启动目录
-    name: my-first-app # 应用名称
-    description: 我的第一个 App。 # 应用描述
-    autoOpen: false # 打开工作空间时是否自动开启预览（优先级高于根级 autoOpen）
+  - port: 5000 # 应用的端口
+    run: pip install -r requirements.txt && python3 app.py # 应用的启动命令
+    root: ./ # 应用的启动目录
+    name: 死了么-独居安全监测 # 应用名称
+    description: 专为独居人士设计的日常签到安全监测应用，支持PWA离线功能。 # 应用描述
+    autoOpen: true # 打开工作空间时是否自动开启预览（优先级高于根级 autoOpen）
     

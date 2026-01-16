@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>死了么 - 独居安全监测</title>
+    <meta name="description" content="专为独居人士设计的日常签到安全监测应用">
+    <meta name="theme-color" content="#e74c3c">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="512x512" href="/static/icon-512.png">
+    <link rel="apple-touch-icon" href="/static/icon-512.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #e74c3c;
+            --primary-dark: #c0392b;
+            --secondary-color: #2ecc71;
+            --background-color: #1a1a2e;
+            --card-background: #16213e;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --border-color: #0f3460;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .checkin-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .checkin-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(145deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto;
+        }
+
+        .checkin-button:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(231, 76, 60, 0.6);
+        }
+
+        .checkin-button:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .checkin-button:disabled {
+            background: linear-gradient(145deg, #27ae60, #219a52);
+            cursor: not-allowed;
+            box-shadow: 0 10px 30px rgba(46, 204, 113, 0.4);
+        }
+
+        .checkin-button .icon {
+            font-size: 3rem;
+        }
+
+        .checkin-status {
+            margin-top: 20px;
+            padding: 15px;
+            background: var(--card-background);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .checkin-status h3 {
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .section {
+            background: var(--card-background);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow);
+        }
+
+        .section h2 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--border-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #1a4a7a;
+        }
+
+        .btn-success {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #27ae60;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+            border: 1px solid #2ecc71;
+        }
+
+        .badge-warning {
+            background: rgba(241, 196, 15, 0.2);
+            color: #f1c40f;
+            border: 1px solid #f1c40f;
+        }
+
+        .badge-danger {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.3s;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-date {
+            color: var(--text-secondary);
+        }
+
+        .history-time {
+            color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--card-background);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .modal-message {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1001;
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-success {
+            background: var(--secondary-color);
+        }
+
+        .toast-error {
+            background: var(--primary-color);
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .checkin-button {
+                width: 160px;
+                height: 160px;
+                font-size: 1.2rem;
+            }
+
+            .checkin-button .icon {
+                font-size: 2.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💀 死了么</h1>
+            <p>独居安全监测系统</p>
+        </header>
+
+        <section class="checkin-section">
+            <button id="checkinBtn" class="checkin-button" onclick="doCheckin()">
+                <span class="icon">👍</span>
+                <span id="checkinText">签到</span>
+            </button>
+            
+            <div class="checkin-status">
+                <h3>📊 签到统计</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="consecutiveDays">-</div>
+                        <div class="stat-label">连续签到(天)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalCheckins">-</div>
+                        <div class="stat-label">总签到次数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="emailStatus">❌</div>
+                        <div class="stat-label">邮箱验证</div>
+                    </div>
+                </div>
+                <p id="lastCheckinText" style="margin-top: 15px; color: var(--text-secondary); font-size: 0.9rem;"></p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>👤 用户设置</h2>
+            <div class="form-group">
+                <label for="nickname">昵称</label>
+                <input type="text" id="nickname" placeholder="输入你的昵称">
+            </div>
+            <div class="form-group">
+                <label for="email">预警邮箱</label>
+                <input type="email" id="email" placeholder="输入接收预警的邮箱">
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="saveSettings()">💾 保存设置</button>
+                <button class="btn btn-secondary" onclick="testEmail()">📧 测试邮件</button>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>📅 签到记录</h2>
+            <div class="history-list" id="historyList">
+                <p style="text-align: center; color: var(--text-secondary); padding: 20px;">加载中...</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>⚠️ 预警记录</h2>
+            <div class="history-list" id="alertsList">
+                <p style="text-align: center; color: var(--text-secondary); padding: 20px;">加载中...</p>
+            </div>
+        </section>
+
+        <footer style="text-align: center; padding: 20px; color: var(--text-secondary); font-size: 0.8rem;">
+            <p>每天9点自动检查签到状态</p>
+            <p id="maxDaysText">连续7天未签到将发送预警</p>
+        </footer>
+    </div>
+
+    <!-- 签到成功模态框 -->
+    <div id="checkinModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-icon">✅</div>
+            <h3 class="modal-title">签到成功!</h3>
+            <p class="modal-message" id="checkinTime"></p>
+            <button class="btn btn-primary" onclick="closeModal()">确定</button>
+        </div>
+    </div>
+
+    <!-- Toast 提示 -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // 加载页面数据
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            loadStats();
+            loadHistory();
+            loadAlerts();
+            loadSettings();
+            checkTodayCheckin();
+        });
+
+        // 检查今日是否已签到
+        async function checkTodayCheckin() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (data.last_checkin) {
+                    const lastCheckin = new Date(data.last_checkin);
+                    const today = new Date();
+                    
+                    if (lastCheckin.toDateString() === today.toDateString()) {
+                        document.getElementById('checkinBtn').disabled = true;
+                        document.getElementById('checkinText').textContent = '已签到';
+                    }
+                }
+            } catch (error) {
+                console.error('检查签到状态失败:', error);
+            }
+        }
+
+        // 执行签到
+        async function doCheckin() {
+            try {
+                const response = await fetch('/api/checkin', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const time = new Date(data.timestamp);
+                    document.getElementById('checkinTime').textContent = 
+                        `${time.getFullYear()}年${time.getMonth() + 1}月${time.getDate()}日 ${time.getHours()}:${time.getMinutes().toString().padStart(2, '0')}`;
+                    
+                    document.getElementById('checkinModal').classList.add('active');
+                    document.getElementById('checkinBtn').disabled = true;
+                    document.getElementById('checkinText').textContent = '已签到';
+                    
+                    // 刷新数据
+                    loadStats();
+                    loadHistory();
+                } else {
+                    showToast(data.message, 'error');
+                }
+            } catch (error) {
+                showToast('签到失败', 'error');
+                console.error('签到错误:', error);
+            }
+        }
+
+        // 加载用户数据
+        async function loadUserData() {
+            try {
+                const response = await fetch('/api/user');
+                const data = await response.json();
+                document.getElementById('nickname').value = data.nickname;
+                document.getElementById('email').value = data.email;
+                
+                const emailStatus = document.getElementById('emailStatus');
+                emailStatus.textContent = data.email_verified ? '✅' : '❌';
+                emailStatus.style.color = data.email_verified ? '#2ecc71' : '#e74c3c';
+            } catch (error) {
+                console.error('加载用户数据失败:', error);
+            }
+        }
+
+        // 加载统计数据
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                document.getElementById('consecutiveDays').textContent = data.consecutive_days;
+                document.getElementById('totalCheckins').textContent = data.total_checkins;
+                
+                const emailStatus = document.getElementById('emailStatus');
+                emailStatus.textContent = data.email_verified ? '✅' : '❌';
+                emailStatus.style.color = data.email_verified ? '#2ecc71' : '#e74c3c';
+                
+                if (data.last_checkin) {
+                    const lastCheckin = new Date(data.last_checkin);
+                    document.getElementById('lastCheckinText').textContent = 
+                        `上次签到: ${lastCheckin.getFullYear()}年${lastCheckin.getMonth() + 1}月${lastCheckin.getDate()}日 ${lastCheckin.getHours()}:${lastCheckin.getMinutes().toString().padStart(2, '0')}`;
+                } else {
+                    document.getElementById('lastCheckinText').textContent = '暂无签到记录';
+                }
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+            }
+        }
+
+        // 加载签到历史
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/checkin/history');
+                const data = await response.json();
+                
+                const historyList = document.getElementById('historyList');
+                
+                if (data.history.length === 0) {
+                    historyList.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 20px;">暂无签到记录</p>';
+                    return;
+                }
+                
+                historyList.innerHTML = data.history.map(item => {
+                    const date = new Date(item.timestamp);
+                    return `
+                        <div class="history-item">
+                            <span class="history-date">${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日</span>
+                            <span class="history-time">${date.getHours()}:${date.getMinutes().toString().padStart(2, '0')}</span>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('加载签到历史失败:', error);
+                document.getElementById('historyList').innerHTML = 
+                    '<p style="text-align: center; color: var(--text-secondary); padding: 20px;">加载失败</p>';
+            }
+        }
+
+        // 加载预警记录
+        async function loadAlerts() {
+            try {
+                const response = await fetch('/api/alerts');
+                const data = await response.json();
+                
+                const alertsList = document.getElementById('alertsList');
+                
+                if (data.alerts.length === 0) {
+                    alertsList.innerHTML = '<p style="text-align: center; color: var(--text-secondary); padding: 20px;">暂无预警记录</p>';
+                    return;
+                }
+                
+                alertsList.innerHTML = data.alerts.map(item => {
+                    const date = new Date(item.sent_at);
+                    const badgeClass = item.success ? 'badge-success' : 'badge-danger';
+                    const badgeText = item.success ? '发送成功' : '发送失败';
+                    return `
+                        <div class="history-item">
+                            <div>
+                                <span class="history-date">${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${date.getHours()}:${date.getMinutes().toString().padStart(2, '0')}</span>
+                                <span style="margin-left: 10px; color: var(--text-secondary);">连续${item.missing_days}天未签到</span>
+                            </div>
+                            <span class="badge ${badgeClass}">${badgeText}</span>
+                        </div>
+                    `;
+                }).join('');
+            } catch (error) {
+                console.error('加载预警记录失败:', error);
+                document.getElementById('alertsList').innerHTML = 
+                    '<p style="text-align: center; color: var(--text-secondary); padding: 20px;">加载失败</p>';
+            }
+        }
+
+        // 加载设置信息
+        async function loadSettings() {
+            try {
+                const response = await fetch('/api/settings');
+                const data = await response.json();
+                document.getElementById('maxDaysText').textContent = 
+                    `连续${data.max_missing_days}天未签到将发送预警`;
+            } catch (error) {
+                console.error('加载设置失败:', error);
+            }
+        }
+
+        // 保存用户设置
+        async function saveSettings() {
+            const nickname = document.getElementById('nickname').value.trim();
+            const email = document.getElementById('email').value.trim();
+            
+            if (!nickname) {
+                showToast('请输入昵称', 'error');
+                return;
+            }
+            
+            if (!email) {
+                showToast('请输入邮箱', 'error');
+                return;
+            }
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showToast('邮箱格式不正确', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/user', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ nickname, email })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('设置保存成功！请验证邮箱', 'success');
+                    loadStats();
+                } else {
+                    showToast(data.error || '保存失败', 'error');
+                }
+            } catch (error) {
+                showToast('保存失败', 'error');
+                console.error('保存设置错误:', error);
+            }
+        }
+
+        // 测试邮件发送
+        async function testEmail() {
+            const email = document.getElementById('email').value.trim();
+            
+            if (!email) {
+                showToast('请先设置邮箱', 'error');
+                return;
+            }
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showToast('邮箱格式不正确', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/user/verify-email', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showToast('测试邮件已发送！请检查邮箱', 'success');
+                    loadStats();
+                } else {
+                    showToast(data.error || '发送失败', 'error');
+                }
+            } catch (error) {
+                showToast('发送失败', 'error');
+                console.error('测试邮件错误:', error);
+            }
+        }
+
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('checkinModal').classList.remove('active');
+        }
+
+        // 显示提示
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast toast-${type}`;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // 点击模态框外部关闭
+        document.getElementById('checkinModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+
+    <script>
+        // Service Worker 注册
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('Service Worker 注册成功:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker 注册失败:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>

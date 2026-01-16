@@ -1,0 +1,34 @@
+{
+  "name": "死了么 - 独居安全监测",
+  "short_name": "死了么",
+  "description": "专为独居人士设计的日常签到安全监测应用",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1a2e",
+  "theme_color": "#e74c3c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["health", "productivity"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "签到",
+      "short_name": "签到",
+      "description": "快速进行日常签到",
+      "url": "/?action=checkin",
+      "icons": [
+        {
+          "src": "/static/icon-512.png",
+          "sizes": "512x512"
+        }
+      ]
+    }
+  ]
+}
